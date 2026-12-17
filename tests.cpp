@@ -45,7 +45,7 @@ void traces() {
 }
 void cursorTest() {
     auto instance=GetModuleHandleW(nullptr);
-    HWND editor=CreateWindowW(L"EDIT",L"Pointer Lift",WS_POPUP|WS_BORDER|ES_MULTILINE,
+    HWND editor=CreateWindowW(L"EDIT",L"WhereIsCursor",WS_POPUP|WS_BORDER|ES_MULTILINE,
         -29000,-29000,200,80,nullptr,nullptr,instance,nullptr);
     check(editor!=nullptr,"native EDIT");
     SendMessageW(editor,WM_SETCURSOR,(WPARAM)editor,MAKELPARAM(HTCLIENT,WM_MOUSEMOVE));
@@ -62,7 +62,7 @@ void cursorTest() {
     CURSORINFO ci{}; ci.cbSize=sizeof(ci);ci.hCursor=shape;ci.ptScreenPos={-29000,-29000};
     Overlay overlay;
     check(overlay.draw(ci,4),"4x native I-beam frame");
-    HWND layer=FindWindowW(L"PointerLiftNativeOverlay",nullptr);
+    HWND layer=FindWindowW(L"WhereIsCursorOverlay",nullptr);
     RECT bounds{};check(layer && GetWindowRect(layer,&bounds),"overlay bounds");
     int textPad=text.ink.available()?2:0,arrowPad=arrow.ink.available()?2:0;
     check(bounds.left+textPad+4*text.hotX==ci.ptScreenPos.x && bounds.top+textPad+4*text.hotY==ci.ptScreenPos.y,"I-beam hotspot");
@@ -135,13 +135,18 @@ int main(int argc,char** argv) {
     if(argc==1 || std::strcmp(argv[1],"--gesture-only")) cursorTest();
     HICON icon=(HICON)LoadImageW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1),IMAGE_ICON,16,16,LR_SHARED);
     check(icon!=nullptr,"embedded small icon");
-    std::wstring testKey=L"Software\\PointerLiftNative-RunCheck-"+std::to_wstring(GetCurrentProcessId());
+    std::wstring testKey=L"Software\\WhereIsCursor-RunCheck-"+std::to_wstring(GetCurrentProcessId());
     HKEY key=nullptr;
     check(RegCreateKeyExW(HKEY_CURRENT_USER,testKey.c_str(),0,nullptr,REG_OPTION_VOLATILE,KEY_ALL_ACCESS,nullptr,&key,nullptr)==ERROR_SUCCESS,"isolated test key");
+    auto legacy=Startup::command(L"PointerLiftNative.exe");
+    check(!legacy.empty() && RegSetValueExW(key,Startup::legacyValueName,0,REG_SZ,
+        reinterpret_cast<const BYTE*>(legacy.c_str()),DWORD((legacy.size()+1)*sizeof(wchar_t)))==ERROR_SUCCESS,
+        "simulate old executable in the same folder");
     RegCloseKey(key);
     check(!Startup::checked(HKEY_CURRENT_USER,testKey.c_str()) &&
         Startup::set(true,HKEY_CURRENT_USER,testKey.c_str())==ERROR_SUCCESS &&
         Startup::checked(HKEY_CURRENT_USER,testKey.c_str()) &&
+        !Startup::matches(HKEY_CURRENT_USER,testKey.c_str(),Startup::legacyValueName,legacy) &&
         Startup::set(false,HKEY_CURRENT_USER,testKey.c_str())==ERROR_SUCCESS &&
         !Startup::checked(HKEY_CURRENT_USER,testKey.c_str()),"startup toggle on/off");
     RegDeleteKeyW(HKEY_CURRENT_USER,testKey.c_str());

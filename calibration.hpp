@@ -93,7 +93,7 @@ class Calibration {
         refresh();
     }
     void save() {
-        wchar_t path[MAX_PATH]=L"PointerLift-traces.csv";
+        wchar_t path[MAX_PATH]=L"WhereIsCursor-traces.csv";
         OPENFILENAMEW dlg{}; dlg.lStructSize=sizeof(dlg); dlg.hwndOwner=window;
         dlg.lpstrFile=path; dlg.nMaxFile=MAX_PATH; dlg.lpstrDefExt=L"csv";
         dlg.lpstrFilter=L"CSV\0*.csv\0"; dlg.Flags=OFN_OVERWRITEPROMPT|OFN_NOCHANGEDIR;
@@ -120,8 +120,8 @@ public:
         WNDCLASSW cls{}; cls.hInstance=instance; cls.lpfnWndProc=proc;
         cls.hIcon=LoadIconW(instance,MAKEINTRESOURCEW(1));
         cls.hCursor=LoadCursor(nullptr,IDC_ARROW); cls.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);
-        cls.lpszClassName=L"PointerLiftCalibration"; RegisterClassW(&cls);
-        window=CreateWindowW(cls.lpszClassName,L"Pointer Lift · 实鼠校准",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
+        cls.lpszClassName=L"WhereIsCursorCalibration"; RegisterClassW(&cls);
+        window=CreateWindowW(cls.lpszClassName,L"WhereIsCursor · 实鼠校准",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
             CW_USEDEFAULT,CW_USEDEFAULT,540,270,parent,nullptr,instance,this);
         if(!window) return;
         auto child=[&](LPCWSTR type,LPCWSTR title,DWORD style,int x,int y,int w,int h,int id) {

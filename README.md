@@ -2,11 +2,13 @@
 
 WhereIsCursor 是一个适用于 Windows 10 / 11 x64 的 C++17 / Win32 便携工具。找不到鼠标时快速来回摇动，当前指针会以点击热点为基准放大，停手后自动缩回。
 
-[下载 Windows x64 便携版](https://github.com/sugarlxn/WhereIsCursor/releases/latest)。运行 `PointerLiftNative.exe` 后，右击通知区域的 Pointer Lift Native 图标，可以预览、调整 2～7 倍上限、选择三档灵敏度、暂停或退出。默认最大 5 倍，全屏时暂停。
+[下载 Windows x64 便携版](https://github.com/sugarlxn/WhereIsCursor/releases/latest)。运行 `WhereIsCursor.exe` 后，右击通知区域的 WhereIsCursor 图标，可以预览、调整 2～7 倍上限、选择三档灵敏度、暂停或退出。默认最大 5 倍，全屏时暂停。
 
 ![白色箭头、白色手形和黑色 I 形指针的放大效果](preview.png)
 
 托盘菜单中的「开机自启动」默认关闭。开启后，Windows 会在当前用户登录时启动当前路径下的 EXE。移动便携文件后，请从新位置启动并重新开启该选项。
+
+从 v1.0 升级时，先退出旧版再运行新版。新版会读取旧版的灵敏度、放大上限和全屏设置。如果已为旧版开启开机自启动，请在新版重新开启。两版 EXE 位于同一目录时，新启动项会替换旧启动项。
 
 ## 实鼠校准
 
@@ -14,7 +16,7 @@ WhereIsCursor 是一个适用于 Windows 10 / 11 x64 的 C++17 / Win32 便携工
 
 第一轮依次做小幅快摇、斜向摇、贴屏幕边缘摇、快速单向跨屏、按住左键拖选文字。程序将每条轨迹分别回放到三个灵敏度档位，以两类错误率之和选择建议档位。第二轮重新操作这五项，用于独立验证。窗口显示漏触发次数（3 次应触发动作）和误触发次数（2 次应抑制动作）。点击「应用灵敏度」保存。每类在验证轮仅一个动作，结果仅代表这次采样。
 
-「导出轨迹 CSV」保存相对位移、时间、拖拽状态、重置标志和逐条结果。日常运行只在内存中保留识别所需的短时轨迹。使用命令行 `PointerLiftNative.exe --calibrate` 可直接进入校准。附加一个 CSV 文件路径时，完成验证轮后自动写入该路径。设置保存在当前用户的 `Software\PointerLiftNative` 注册表项。
+「导出轨迹 CSV」保存相对位移、时间、拖拽状态、重置标志和逐条结果。日常运行只在内存中保留识别所需的短时轨迹。使用命令行 `WhereIsCursor.exe --calibrate` 可直接进入校准。附加一个 CSV 文件路径时，完成验证轮后自动写入该路径。设置保存在当前用户的 `Software\WhereIsCursor` 注册表项。
 
 ## 输入和绘制
 
@@ -25,3 +27,7 @@ WhereIsCursor 是一个适用于 Windows 10 / 11 x64 的 C++17 / Win32 便携工
 ## 构建和验证
 
 使用 Windows PowerShell 和带 C++17 支持的 x64 MinGW-w64，确保 g++ 和 windres 可用。运行 `.\build.ps1 -Test`。产物静态链接 MinGW 运行库。测试包含六类合成轨迹、原生 EDIT 控件的 I 形指针捕获与放大、热点对齐和点击穿透。实鼠统计由校准窗口单独产生。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。

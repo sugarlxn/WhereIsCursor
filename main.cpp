@@ -24,11 +24,13 @@ LONG absoluteX=0,absoluteY=0;
 UINT taskbarCreated=0;
 
 void preferences(bool save) {
-    constexpr auto path=L"Software\\PointerLiftNative";
+    constexpr auto path=L"Software\\WhereIsCursor";
+    constexpr auto legacyPath=L"Software\\PointerLiftNative";
     HKEY key=nullptr;
     if(save) {
         if(RegCreateKeyExW(HKEY_CURRENT_USER,path,0,nullptr,0,KEY_SET_VALUE,nullptr,&key,nullptr)!=ERROR_SUCCESS) return;
-    } else if(RegOpenKeyExW(HKEY_CURRENT_USER,path,0,KEY_QUERY_VALUE,&key)!=ERROR_SUCCESS) return;
+    } else if(RegOpenKeyExW(HKEY_CURRENT_USER,path,0,KEY_QUERY_VALUE,&key)!=ERROR_SUCCESS &&
+              RegOpenKeyExW(HKEY_CURRENT_USER,legacyPath,0,KEY_QUERY_VALUE,&key)!=ERROR_SUCCESS) return;
     auto entry=[&](LPCWSTR name,int value,int low,int high) {
         DWORD number=value,type=0,bytes=sizeof(number);
         if(save) RegSetValueExW(key,name,0,REG_DWORD,(BYTE*)&number,sizeof(number));
@@ -145,7 +147,7 @@ void menu() {
     if(id==4) {skipFullscreen=!skipFullscreen;preferences(true);}
     if(id==5) PostMessageW(host,WM_CLOSE,0,0);
     if(id==6 && Startup::set(!Startup::checked())!=ERROR_SUCCESS)
-        MessageBoxW(host,L"无法保存当前用户的开机自启动设置。",L"Pointer Lift Native",MB_ICONERROR);
+        MessageBoxW(host,L"无法保存当前用户的开机自启动设置。",L"WhereIsCursor",MB_ICONERROR);
     if(id>=10 && id<=12) setLevel(id-10);
     if(id>=22 && id<=27) {maxScale=id-20;stop();preferences(true);}
 }
@@ -173,25 +175,26 @@ LRESULT CALLBACK proc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     DrawingRuntime drawing;
     if(!drawing.token) return 1;
+    // Share the existing lock with v1.0 so an upgrade cannot start two listeners.
     HANDLE mutex=CreateMutexW(nullptr,FALSE,L"Local\\PointerLiftNative.1");
     if(!mutex || GetLastError()==ERROR_ALREADY_EXISTS) {
         if(mutex) CloseHandle(mutex);
-        MessageBoxW(nullptr,L"请从任务栏通知区域打开 Pointer Lift Native。",L"Pointer Lift Native",MB_OK);return 0;
+        MessageBoxW(nullptr,L"请从任务栏通知区域打开 WhereIsCursor。",L"WhereIsCursor",MB_OK);return 0;
     }
     preferences(false);
-    WNDCLASSW cls{};cls.lpfnWndProc=proc;cls.hInstance=instance;cls.lpszClassName=L"PointerLiftNativeHost";
+    WNDCLASSW cls{};cls.lpfnWndProc=proc;cls.hInstance=instance;cls.lpszClassName=L"WhereIsCursorHost";
     RegisterClassW(&cls);
-    host=CreateWindowW(cls.lpszClassName,L"Pointer Lift Native",WS_POPUP,0,0,0,0,nullptr,nullptr,instance,nullptr);
+    host=CreateWindowW(cls.lpszClassName,L"WhereIsCursor",WS_POPUP,0,0,0,0,nullptr,nullptr,instance,nullptr);
     RAWINPUTDEVICE mouse{1,2,RIDEV_INPUTSINK|RIDEV_DEVNOTIFY,host};
     if(!host || !RegisterRawInputDevices(&mouse,1,sizeof(mouse))) {
-        MessageBoxW(nullptr,L"无法注册 Raw Input 鼠标设备。",L"Pointer Lift Native",MB_ICONERROR);return 1;
+        MessageBoxW(nullptr,L"无法注册 Raw Input 鼠标设备。",L"WhereIsCursor",MB_ICONERROR);return 1;
     }
     taskbarCreated=RegisterWindowMessageW(L"TaskbarCreated");
     tray.cbSize=sizeof(tray);tray.hWnd=host;tray.uID=1;tray.uCallbackMessage=trayMessage;
     tray.uFlags=NIF_ICON|NIF_MESSAGE|NIF_TIP;
     tray.hIcon=(HICON)LoadImageW(instance,MAKEINTRESOURCEW(1),IMAGE_ICON,GetSystemMetrics(SM_CXSMICON),GetSystemMetrics(SM_CYSMICON),LR_SHARED);
-    lstrcpynW(tray.szTip,L"Pointer Lift Native · 摇晃找鼠标",128);
-    if(!Shell_NotifyIconW(NIM_ADD,&tray)) {MessageBoxW(nullptr,L"无法添加托盘图标。",L"Pointer Lift Native",MB_ICONERROR);return 1;}
+    lstrcpynW(tray.szTip,L"WhereIsCursor · 摇晃找鼠标",128);
+    if(!Shell_NotifyIconW(NIM_ADD,&tray)) {MessageBoxW(nullptr,L"无法添加托盘图标。",L"WhereIsCursor",MB_ICONERROR);return 1;}
     int argc=0; auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);
     if(argv && argc>=2 && !wcscmp(argv[1],L"--calibrate"))
         calibration.open(host,level,setLevel,argc==3?argv[2]:L"");

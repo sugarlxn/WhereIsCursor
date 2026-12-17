@@ -106,7 +106,7 @@ class Overlay {
     bool initialize() {
         if(window) return true;
         WNDCLASSW cls{}; cls.hInstance=GetModuleHandleW(nullptr);
-        cls.lpfnWndProc=proc; cls.lpszClassName=L"PointerLiftNativeOverlay";
+        cls.lpfnWndProc=proc; cls.lpszClassName=L"WhereIsCursorOverlay";
         RegisterClassW(&cls);
         window=CreateWindowExW(WS_EX_NOACTIVATE|WS_EX_TOPMOST|WS_EX_TOOLWINDOW|WS_EX_TRANSPARENT|WS_EX_LAYERED,
             cls.lpszClassName,L"",WS_POPUP,0,0,1,1,nullptr,nullptr,cls.hInstance,nullptr);
