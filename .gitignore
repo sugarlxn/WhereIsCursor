@@ -1,0 +1,6 @@
+*.exe
+*.res
+*.obj
+*.o
+*.pdb
+*.csv
